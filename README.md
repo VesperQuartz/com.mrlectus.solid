@@ -1,12 +1,12 @@
-Welcome to your new TanStack app! 
+Welcome to your new TanStack app!
 
 # Getting Started
 
 To run this application:
 
 ```bash
-pnpm install
-pnpm start
+bun install
+bun run start
 ```
 
 # Building For Production
@@ -14,13 +14,12 @@ pnpm start
 To build this application for production:
 
 ```bash
-pnpm build
+bun run build
 ```
 
 ## Styling
 
 This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
-
 
 ## T3Env
 
@@ -36,12 +35,31 @@ import { env } from "@/env";
 console.log(env.VITE_APP_TITLE);
 ```
 
+## Authentication
 
+Authentication is handled by [Better Auth](https://www.better-auth.com/) with the Drizzle adapter.
 
+Copy `.env.example` to `.envrc` (or `.env`) and fill in the values:
 
+```bash
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/solid
+BETTER_AUTH_SECRET=replace-with-a-long-random-string
+BETTER_AUTH_URL=http://localhost:3000
+```
 
+Create the database and apply the committed migration:
+
+```bash
+bun run db:migrate
+```
+
+After changing the schema, generate a new migration with `bun run db:generate`.
+
+The auth API is mounted at `/api/auth/*`, and the client is exported from `src/lib/auth-client.ts`.
+Sign-in and sign-up pages live in `src/routes/sign-in.tsx` and `src/routes/sign-up.tsx`.
 
 ## Routing
+
 This project uses [TanStack Router](https://tanstack.com/router). The initial setup is a file based router. Which means that the routes are managed as files in `src/routes`.
 
 ### Adding A Route
@@ -77,8 +95,8 @@ In the File Based Routing setup the layout is located in `src/routes/__root.tsx`
 Here is an example layout that includes a header:
 
 ```tsx
-import { Outlet, createRootRoute } from '@tanstack/solid-router'
-import { TanStackRouterDevtools } from '@tanstack/solid-router-devtools'
+import { Outlet, createRootRoute } from "@tanstack/solid-router";
+import { TanStackRouterDevtools } from "@tanstack/solid-router-devtools";
 
 import { Link } from "@tanstack/solid-router";
 
@@ -95,7 +113,7 @@ export const Route = createRootRoute({
       <TanStackRouterDevtools />
     </>
   ),
-})
+});
 ```
 
 The `<TanStackRouterDevtools />` component is not required so you can remove it if you don't want it in your layout.
@@ -139,18 +157,15 @@ Loaders simplify your data fetching logic dramatically. Check out more informati
 
 Files prefixed with `demo` can be safely deleted. They are there to provide a starting point for you to play around with the features you've installed.
 
-
 ## Linting & Formatting
 
-This project uses [Biome](https://biomejs.dev/) for linting and formatting. The following scripts are available:
-
+This project uses [Vite+](https://viteplus.dev/) (Oxlint and Oxfmt) for linting and formatting. The following scripts are available:
 
 ```bash
-pnpm lint
-pnpm format
-pnpm check
+bun run lint
+bun run format
+bun run check
 ```
-
 
 # Learn More
 

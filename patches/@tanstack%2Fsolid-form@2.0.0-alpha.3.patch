@@ -1,0 +1,285 @@
+diff --git a/dist/AppForm/Components.lib.js b/dist/AppForm/Components.lib.js
+index d6667cc05a9da855449165ba9884b2ff85cb15d8..43da4a94b3213e88b1fad9cc00342ab9e0e4b36f 100644
+--- a/dist/AppForm/Components.lib.js
++++ b/dist/AppForm/Components.lib.js
+@@ -1,13 +1,13 @@
+ import { createArrayField, createField } from "../createField.lib.js";
+ import { attachSolidFormComponents } from "../SolidFormApi.lib.js";
+ import { FieldContext, FormContext } from "./contexts.lib.js";
+-import { createComponent, mergeProps } from "solid-js";
++import { createComponent, merge } from "solid-js";
+ 
+ //#region src/AppForm/Components.lib.ts
+ function attachSolidAppFormComponents(form, formComponents, fieldComponents) {
+ 	const resultForm = attachSolidFormComponents(form, fieldComponents);
+ 	resultForm.AppForm = function AppForm(props) {
+-		return createComponent(FormContext.Provider, {
++		return createComponent(FormContext, {
+ 			value: resultForm,
+ 			get children() {
+ 				return props.children;
+@@ -15,10 +15,10 @@ function attachSolidAppFormComponents(form, formComponents, fieldComponents) {
+ 		});
+ 	};
+ 	resultForm.Field = function TanStackFormField(props) {
+-		const fieldOptions = mergeProps(props, { form });
++		const fieldOptions = merge(props, { form });
+ 		const fieldApi = createField(() => fieldOptions);
+ 		Object.assign(fieldApi, fieldComponents);
+-		return createComponent(FieldContext.Provider, {
++		return createComponent(FieldContext, {
+ 			value: fieldApi,
+ 			get children() {
+ 				return props.children(fieldApi);
+@@ -26,10 +26,10 @@ function attachSolidAppFormComponents(form, formComponents, fieldComponents) {
+ 		});
+ 	};
+ 	resultForm.ArrayField = function TanStackFormArrayField(props) {
+-		const fieldOptions = mergeProps(props, { form });
++		const fieldOptions = merge(props, { form });
+ 		const fieldApi = createArrayField(() => fieldOptions);
+ 		Object.assign(fieldApi, fieldComponents);
+-		return createComponent(FieldContext.Provider, {
++		return createComponent(FieldContext, {
+ 			value: fieldApi,
+ 			get children() {
+ 				return props.children(fieldApi);
+diff --git a/dist/AppForm/getFormHookHelpers.public.d.ts b/dist/AppForm/getFormHookHelpers.public.d.ts
+index 6574bcc6d5e6f8522abcf30f9d7af79db093414b..8472bb07ae9609049d83f41d142ded7a5cca801c 100644
+--- a/dist/AppForm/getFormHookHelpers.public.d.ts
++++ b/dist/AppForm/getFormHookHelpers.public.d.ts
+@@ -1,5 +1,6 @@
+ import { FieldWithValue } from "@tanstack/form-core";
+-import { Accessor, Component, JSX } from "solid-js";
++import { Accessor, Component } from "solid-js";
++import { JSX } from "@solidjs/web";
+ //#region src/AppForm/getFormHookHelpers.public.d.ts
+ type ExactFieldBrand<out TValue> = {
+   readonly __tanstackFieldExactType: TValue;
+diff --git a/dist/Components.public.d.ts b/dist/Components.public.d.ts
+index e5aa02c8a66f85ce22bea322d1502ca71d1b5555..a95543d66f9edc4f6af93c9a00ff61d60d6fd405 100644
+--- a/dist/Components.public.d.ts
++++ b/dist/Components.public.d.ts
+@@ -1,5 +1,6 @@
+ import { DeepKeys, DeepKeysWhereValueIncludes, DeepValue, FieldApi, FieldApiOptions, FieldValidators, FormErrorTypes, FormGroupApi, FormGroupOptions, FormGroupState, FormGroupValidators, FormState, ToFieldError, ToFormGroupErrorTypes } from "@tanstack/form-core";
+-import { Accessor, Component, JSX } from "solid-js";
++import { Accessor, Component } from "solid-js";
++import { JSX } from "@solidjs/web";
+ //#region src/Components.public.d.ts
+ type ExactFieldBrand<out TValue> = {
+   readonly __tanstackFieldExactType: TValue;
+diff --git a/dist/FieldGroup/FieldGroupApi.public.d.ts b/dist/FieldGroup/FieldGroupApi.public.d.ts
+index 73333a316e9893d9aeb459319c56e71a9f5a9a72..c3060893b52cbe5568c585095f669d0c1a47466e 100644
+--- a/dist/FieldGroup/FieldGroupApi.public.d.ts
++++ b/dist/FieldGroup/FieldGroupApi.public.d.ts
+@@ -1,7 +1,8 @@
+ import { SolidFormFieldProps, SolidFormSubscribeProps } from "../Components.public.js";
+ import { DeepKeys, DeepKeysWhereValueIncludes, DeepValue, FieldValidators, FormApiArrayMethods, FormApiFieldMethods, FormErrorTypes, FormState, ValidationIssue } from "@tanstack/form-core";
+ import { ReadonlyAtom } from "@tanstack/solid-store";
+-import { Component, JSX } from "solid-js";
++import { Component } from "solid-js";
++import { JSX } from "@solidjs/web";
+ //#region src/FieldGroup/FieldGroupApi.public.d.ts
+ interface FieldGroupFieldComponent<TFieldData, TFieldComponents extends Record<string, Component<any>>> {
+   <const TFieldName extends DeepKeys<TFieldData>>(props: SolidFormFieldProps<TFieldData, TFieldName, DeepValue<TFieldData, TFieldName>, FieldValidators<TFieldData, TFieldName, DeepValue<TFieldData, TFieldName>>, ValidationIssue, unknown, FormErrorTypes, TFieldComponents>): JSX.Element;
+diff --git a/dist/FieldGroup/withFields.lib.js b/dist/FieldGroup/withFields.lib.js
+index 39b55542bd9bb5a4078a413fe71d995141a2c987..f7fa185ddc51aeb7c4e1401e2fe77d993a47d841 100644
+--- a/dist/FieldGroup/withFields.lib.js
++++ b/dist/FieldGroup/withFields.lib.js
+@@ -1,10 +1,10 @@
+ import { InternalFieldGroupApi, defineFieldGroupFieldsRuntime, fieldGroupHelperRuntime } from "@tanstack/form-core/internals";
+-import { createComponent, mergeProps, splitProps } from "solid-js";
++import { createComponent, merge, omit } from "solid-js";
+ 
+ //#region src/FieldGroup/withFields.lib.ts
+ function attachSolidFieldGroupComponents(group, form) {
+-	const Field = (props) => createComponent(form.Field, group._getFormFieldOptions(props, mergeProps));
+-	const ArrayField = (props) => createComponent(form.ArrayField, group._getFormFieldOptions(props, mergeProps));
++	const Field = (props) => createComponent(form.Field, group._getFormFieldOptions(props, merge));
++	const ArrayField = (props) => createComponent(form.ArrayField, group._getFormFieldOptions(props, merge));
+ 	const Subscribe = (props) => createComponent(form.Subscribe, props);
+ 	return Object.assign(group, {
+ 		Field,
+@@ -22,15 +22,15 @@ function defineFieldGroupRuntime(defineFieldGroupFn) {
+ function withFieldsRuntime(fields, Component, fieldsPropName) {
+ 	const fieldNames = Object.keys(fields);
+ 	return function FieldGroupComponent(props) {
+-		const [localProps, restProps] = splitProps(props, ["form", fieldsPropName]);
+-		const form = localProps.form;
++		const restProps = omit(props, "form", fieldsPropName);
++		const form = props.form;
+ 		if (!form) throw new Error("TanStack Form: Field groups must receive a `form` prop.");
+ 		const fieldGroupApi = attachSolidFieldGroupComponents(new InternalFieldGroupApi({
+ 			form,
+ 			fieldNames,
+-			getBindings: () => localProps[fieldsPropName]
++			getBindings: () => props[fieldsPropName]
+ 		}), form);
+-		return createComponent(Component, mergeProps(restProps, { [fieldsPropName]: fieldGroupApi }));
++		return createComponent(Component, merge(restProps, { [fieldsPropName]: fieldGroupApi }));
+ 	};
+ }
+ 
+diff --git a/dist/FieldGroup/withFields.public.d.ts b/dist/FieldGroup/withFields.public.d.ts
+index 639e39f8fedd6b0ce8c5ed04c172cd079f2a7579..62e69d42172c142fd690387972111f690c625ece 100644
+--- a/dist/FieldGroup/withFields.public.d.ts
++++ b/dist/FieldGroup/withFields.public.d.ts
+@@ -1,7 +1,8 @@
+ import { SolidTanStackFormComponents } from "../Components.public.js";
+ import { FieldGroupApi } from "./FieldGroupApi.public.js";
+ import { FieldGroupFieldBindings, FieldGroupFieldBindingsProps, FieldGroupFieldData, FieldGroupFields, FieldGroupFieldsPropName, FieldGroupHelper, FormApi } from "@tanstack/form-core";
+-import { Component, JSX } from "solid-js";
++import { Component } from "solid-js";
++import { JSX } from "@solidjs/web";
+ //#region src/FieldGroup/withFields.public.d.ts
+ declare const fieldGroupFieldsSymbol: unique symbol;
+ type FieldGroupFieldsOf<TFieldGroup> = TFieldGroup extends {
+diff --git a/dist/SolidFormApi.lib.js b/dist/SolidFormApi.lib.js
+index 77ec21fbf283fa498eed35ccf1013d2366b9ee1a..2eb9d0250c1afe15ee0092ca188ffc8d6b7a3a7b 100644
+--- a/dist/SolidFormApi.lib.js
++++ b/dist/SolidFormApi.lib.js
+@@ -2,42 +2,42 @@ import { Subscribe } from "./Subscribe.public.js";
+ import { createArrayField, createField } from "./createField.lib.js";
+ import { shallow, useSelector } from "@tanstack/solid-store";
+ import { InternalFormApi, InternalFormGroupApi } from "@tanstack/form-core/internals";
+-import { createComponent, createMemo, createRenderEffect, createUniqueId, mergeProps, onCleanup, untrack } from "solid-js";
++import { createComponent, createMemo, createRenderEffect, createUniqueId, merge, onCleanup, untrack } from "solid-js";
+ 
+ //#region src/SolidFormApi.lib.ts
+ function attachSolidFormComponents(form, fieldComponents) {
+ 	const solidFormApi = form;
+ 	solidFormApi.Field = function TanStackFormField(props) {
+-		const fieldOptions = mergeProps(props, { form });
++		const fieldOptions = merge(props, { form });
+ 		const fieldApi = createField(() => fieldOptions);
+ 		if (fieldComponents !== null) Object.assign(fieldApi, fieldComponents);
+ 		return props.children(fieldApi);
+ 	};
+ 	solidFormApi.ArrayField = function TanStackFormArrayField(props) {
+-		const fieldOptions = mergeProps(props, { form });
++		const fieldOptions = merge(props, { form });
+ 		const fieldApi = createArrayField(() => fieldOptions);
+ 		if (fieldComponents !== null) Object.assign(fieldApi, fieldComponents);
+ 		return props.children(fieldApi);
+ 	};
+ 	solidFormApi.Subscribe = function TanStackFormSubscribe(props) {
+-		return createComponent(Subscribe, mergeProps(props, { source: solidFormApi.atom }));
++		return createComponent(Subscribe, merge(props, { source: solidFormApi.atom }));
+ 	};
+ 	solidFormApi.FormGroup = function TanStackFormGroup(props) {
+ 		const group = attachSolidFormGroupComponents(new InternalFormGroupApi({
+ 			...props,
+ 			form
+ 		}), solidFormApi);
+-		createRenderEffect(() => group.update({
++		createRenderEffect(() => ({
+ 			...props,
+ 			form
+-		}));
++		}), (options) => group.update(options));
+ 		group.mount();
+ 		onCleanup(() => group._cleanup());
+ 		const state = useSelector(group.atom, (value) => value, { compare: shallow });
+ 		const groupAccessor = createMemo(() => {
+ 			state();
+ 			return group;
+-		}, void 0, { equals: false });
++		}, { equals: false });
+ 		Object.assign(groupAccessor, {
+ 			Field: group.Field,
+ 			ArrayField: group.ArrayField,
+@@ -50,13 +50,13 @@ function attachSolidFormComponents(form, fieldComponents) {
+ function attachSolidFormGroupComponents(group, form) {
+ 	const resultGroup = group;
+ 	resultGroup.Field = function Field(props) {
+-		return createComponent(form.Field, group._getFormFieldOptions(props, mergeProps));
++		return createComponent(form.Field, group._getFormFieldOptions(props, merge));
+ 	};
+ 	resultGroup.ArrayField = function ArrayField(props) {
+-		return createComponent(form.ArrayField, group._getFormFieldOptions(props, mergeProps));
++		return createComponent(form.ArrayField, group._getFormFieldOptions(props, merge));
+ 	};
+ 	resultGroup.Subscribe = function GroupSubscribe(props) {
+-		return createComponent(Subscribe, mergeProps(props, { source: group.atom }));
++		return createComponent(Subscribe, merge(props, { source: group.atom }));
+ 	};
+ 	return resultGroup;
+ }
+@@ -73,9 +73,7 @@ function createInternalForm(options, initializeFn) {
+ 		} : current;
+ 	};
+ 	const form = untrack(() => initializeFn(resolveOptions()));
+-	createRenderEffect(() => {
+-		form._update(resolveOptions());
+-	});
++	createRenderEffect(resolveOptions, (options) => form._update(options));
+ 	const unmount = form.mount();
+ 	onCleanup(unmount);
+ 	return form;
+diff --git a/dist/Subscribe.public.d.ts b/dist/Subscribe.public.d.ts
+index 5e311ec18d9eff3273939f4ed48445a18cbfd478..40fb694b89b4811ec58d37c5c38171f4875a52ea 100644
+--- a/dist/Subscribe.public.d.ts
++++ b/dist/Subscribe.public.d.ts
+@@ -1,5 +1,6 @@
+ import { Atom, ReadonlyAtom, ReadonlyStore, Store } from "@tanstack/solid-store";
+-import { Accessor, JSX } from "solid-js";
++import { Accessor } from "solid-js";
++import { JSX } from "@solidjs/web";
+ //#region src/Subscribe.public.d.ts
+ type SubscribeSource<TValue> = Atom<TValue> | ReadonlyAtom<TValue> | Store<TValue> | ReadonlyStore<TValue>;
+ interface SubscribeProps<TSourceData, TSelected> {
+diff --git a/dist/createField.lib.js b/dist/createField.lib.js
+index c931c6fb9fee4bb176fa12ef22e74540c4d57a77..9a7e249a7302837d99be6fcde35905caeef4d2e1 100644
+--- a/dist/createField.lib.js
++++ b/dist/createField.lib.js
+@@ -3,9 +3,8 @@ import { createMemo, createRenderEffect, createSignal, onCleanup, untrack } from
+ 
+ //#region src/createField.lib.ts
+ function createFieldSelector(fieldApi, selector, compare) {
+-	const [selected, setSelected] = createSignal(selector(fieldApi()), { equals: compare });
+-	createRenderEffect(() => {
+-		const field = fieldApi();
++	const [selected, setSelected] = createSignal(selector(fieldApi()), { equals: compare, ownedWrite: true });
++	createRenderEffect(() => fieldApi(), (field) => {
+ 		setSelected(() => selector(field));
+ 		const subscription = field.atom.subscribe(() => {
+ 			setSelected(() => selector(field));
+@@ -29,11 +28,15 @@ function createInternalField(options) {
+ 			name
+ 		}, "field");
+ 	});
+-	createRenderEffect(() => {
+-		fieldApi()._update(options(), "field");
+-	});
+-	createRenderEffect(() => {
+-		const cleanup = fieldApi()._register();
++	createRenderEffect(() => ({
++		field: fieldApi(),
++		options: options()
++	}), ({
++		field,
++		options
++	}) => field._update(options, "field"));
++	createRenderEffect(() => fieldApi(), (field) => {
++		const cleanup = field._register();
+ 		onCleanup(cleanup);
+ 	});
+ 	return fieldApi;
+@@ -47,7 +50,7 @@ function createField(options) {
+ 	return createMemo(() => {
+ 		state();
+ 		return fieldApi();
+-	}, void 0, { equals: false });
++	}, { equals: false });
+ }
+ function createArrayField(options) {
+ 	const fieldApi = createInternalField(options);
+@@ -58,7 +61,7 @@ function createArrayField(options) {
+ 	return createMemo(() => {
+ 		arrayState();
+ 		return fieldApi();
+-	}, void 0, { equals: false });
++	}, { equals: false });
+ }
+ 
+ //#endregion

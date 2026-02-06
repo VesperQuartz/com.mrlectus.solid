@@ -1,40 +1,47 @@
 import {
-  HeadContent,
-  Outlet,
-  Scripts,
+  ClientOnly,
   createRootRouteWithContext,
-} from '@tanstack/solid-router'
-import { TanStackRouterDevtools } from '@tanstack/solid-router-devtools'
-import TanStackQueryProvider from '../integrations/tanstack-query/provider.tsx'
+  HeadContent,
+  Scripts,
+} from "@tanstack/solid-router";
+import type { JSX } from "@solidjs/web";
+import { lazy, Loading } from "solid-js";
 
-import { HydrationScript } from 'solid-js/web'
-import { Suspense } from 'solid-js'
+import styleCss from "../globals.css?url";
+import TanStackQueryProvider from "../integrations/tanstack-query/provider.tsx";
 
-import styleCss from '../globals.css?url'
+const Devtools = import.meta.env.DEV
+  ? lazy(() =>
+      import("../components/devtools.tsx").then((module) => ({
+        default: module.Devtools,
+      })),
+    )
+  : null;
 
-export const Route = createRootRouteWithContext()({
-  head: () => ({
-    links: [{ rel: 'stylesheet', href: styleCss }],
-  }),
-  shellComponent: RootComponent,
-})
-
-function RootComponent() {
+const RootComponent = (props: { children: JSX.Element }) => {
   return (
-    <html>
+    <html lang="en">
       <head>
-        <HydrationScript />
+        <HeadContent />
       </head>
       <body>
-        <HeadContent />
-        <Suspense>
-          <TanStackQueryProvider>
-            <Outlet />
-            <TanStackRouterDevtools position="bottom-left" />
-          </TanStackQueryProvider>
-        </Suspense>
+        <TanStackQueryProvider>{props.children}</TanStackQueryProvider>
+        <ClientOnly>
+          {Devtools && (
+            <Loading fallback={null}>
+              <Devtools />
+            </Loading>
+          )}
+        </ClientOnly>
         <Scripts />
       </body>
     </html>
-  )
-}
+  );
+};
+
+export const Route = createRootRouteWithContext()({
+  head: () => ({
+    links: [{ rel: "stylesheet", href: styleCss }],
+  }),
+  shellComponent: RootComponent,
+});

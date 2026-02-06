@@ -1,0 +1,20 @@
+diff --git a/dist/createStoreContext.js b/dist/createStoreContext.js
+index 0a0011947c627325064a9f843d598b9ddbdc8ad9..d12a16b5c26d5ad7d47f2c487fd11e61a9d951f4 100644
+--- a/dist/createStoreContext.js
++++ b/dist/createStoreContext.js
+@@ -1,5 +1,4 @@
+-import { createComponent } from "solid-js/web";
+-import { createContext, useContext } from "solid-js";
++import { createComponent, createContext, useContext } from "solid-js";
+ 
+ //#region src/createStoreContext.tsx
+ /**
+@@ -44,7 +43,7 @@ import { createContext, useContext } from "solid-js";
+ function createStoreContext() {
+ 	const Context = createContext();
+ 	function StoreProvider(props) {
+-		return createComponent(Context.Provider, {
++		return createComponent(Context, {
+ 			get value() {
+ 				return props.value;
+ 			},

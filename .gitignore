@@ -1,4 +1,5 @@
 node_modules
+.output
 .DS_Store
 dist
 dist-ssr
@@ -7,3 +8,6 @@ dist-ssr
 .nitro
 .tanstack
 .wrangler
+.vitest/
+.envrc
+.env.local
